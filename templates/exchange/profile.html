@@ -1,0 +1,16 @@
+{% extends 'exchange/base.html' %}
+{% block content %}
+<div class="page page-profile-detail">
+    <section class="page-hero">
+        <span class="eyebrow">My Profile</span>
+        <h1>{{ profile.user.username }}</h1>
+        <p>Update your skills and bio so others can find the perfect learning match.</p>
+    </section>
+    <div class="profile-card">
+        <p><strong>Bio:</strong> {{ profile.bio|default:'No bio added yet.' }}</p>
+        <p><strong>Offered skills:</strong> {{ profile.offered_skills|default:'None' }}</p>
+        <p><strong>Wanted skills:</strong> {{ profile.wanted_skills|default:'None' }}</p>
+        <p><a href="{% url 'edit_profile' %}">Edit profile</a></p>
+    </div>
+</div>
+{% endblock %}

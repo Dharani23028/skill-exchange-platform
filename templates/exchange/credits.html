@@ -1,0 +1,50 @@
+{% extends 'exchange/base.html' %}
+{% block content %}
+<div class="page">
+    <div class="page-header">
+        <div>
+            <h1>Your Credits & Badges</h1>
+            <p>Track your teaching hours, credits, and progress toward the next badge level.</p>
+        </div>
+    </div>
+    <section class="credits-summary">
+        <div class="credits-card">
+            <strong>Total teaching hours</strong>
+            <p class="large-number">{{ total_hours }} hrs</p>
+        </div>
+        <div class="credits-card">
+            <strong>Current badge</strong>
+            <span class="badge-pill">{{ badge }}</span>
+            <p class="mt-2">{{ credits }} credits earned</p>
+        </div>
+    </section>
+    <section class="card">
+        <h2>How your credits are calculated</h2>
+        <p>{{ next_message }}</p>
+        <p>Completed teaching sessions contribute hours toward your badge and credit totals.</p>
+    </section>
+    <section class="card">
+        <h2>Achievement milestones</h2>
+        <ul class="credits-list">
+            <li><strong>10 hours:</strong> Silver badge + 20 credits</li>
+            <li><strong>20 hours:</strong> Silver+ badge + 50 credits</li>
+            <li><strong>30 hours:</strong> Gold badge + 80 credits</li>
+            <li><strong>40 hours:</strong> Platinum badge + 120 credits</li>
+        </ul>
+    </section>
+    <section class="card">
+        <h2>Completed teaching sessions</h2>
+        {% if completed_bookings %}
+            <ul class="credits-list">
+                {% for booking in completed_bookings %}
+                    <li>
+                        <strong>{{ booking.exchange_request.from_user.username }}</strong> taught for {{ booking.hours }} hr{% if booking.hours != 1 %}s{% endif %} on {{ booking.session_time|date:'M d, Y H:i' }}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No completed teaching sessions yet. Complete a session and submit feedback to start earning badges.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'exchange/base.html' %}
+{% block content %}
+<div class="page page-profile-detail">
+    <section class="page-hero">
+        <span class="eyebrow">Profile</span>
+        <h1>{{ target_profile.user.username }}</h1>
+        <p>Check this user's skills and send a request to begin a learning exchange.</p>
+    </section>
+    <div class="profile-card">
+        <p><strong>Bio:</strong> {{ target_profile.bio|default:'No bio added yet.' }}</p>
+        <p><strong>Offers:</strong> {{ target_profile.offered_skills|default:'None' }}</p>
+        <p><strong>Requests:</strong> {{ target_profile.wanted_skills|default:'None' }}</p>
+    </div>
+    {% if target_profile.user != user %}
+        {% if existing_request %}
+            <div class="card">
+                <p>A request has already been sent.</p>
+            </div>
+        {% else %}
+            <div class="card">
+                <h2>Send an exchange request</h2>
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit">Send request</button>
+                </form>
+            </div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

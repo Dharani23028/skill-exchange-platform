@@ -1,0 +1,25 @@
+{% extends 'exchange/base.html' %}
+{% block content %}
+<h1>Booking for {{ exchange.from_user.username }} and {{ exchange.to_user.username }}</h1>
+{% if booking %}
+    <div class="card">
+        <p><strong>Session time:</strong> {{ booking.session_time }}</p>
+        <p><strong>Status:</strong> {{ booking.status }}</p>
+        {% if booking.rating %}
+            <p><strong>Rating:</strong> {{ booking.rating }}</p>
+            <p><strong>Feedback:</strong> {{ booking.feedback }}</p>
+        {% else %}
+            <p>No rating submitted yet.</p>
+        {% endif %}
+    </div>
+    {% if booking.status != 'COMPLETED' %}
+        <p><a href="{% url 'complete_session' booking.id %}">Submit feedback after session</a></p>
+    {% endif %}
+{% endif %}
+<h2>{% if booking %}Update booking{% else %}Create a booking{% endif %}</h2>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save booking</button>
+</form>
+{% endblock %}

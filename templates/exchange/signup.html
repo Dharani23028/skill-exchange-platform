@@ -1,0 +1,18 @@
+{% extends 'exchange/base.html' %}
+{% block content %}
+<div class="page page-signup">
+    <section class="page-hero hero-form">
+        <span class="eyebrow">Create your profile</span>
+        <h1>Join the Skill Exchange community</h1>
+        <p>Sign up today to teach, learn, and trade skills with a vibrant network of learners.</p>
+    </section>
+    <form method="post" class="signup-form">
+        {% csrf_token %}
+        <div class="form-grid">
+            {{ form.as_p }}
+        </div>
+        <button type="submit">Sign Up</button>
+    </form>
+    <p class="text-center">Already have an account? <a href="{% url 'login' %}">Log in</a>.</p>
+</div>
+{% endblock %}

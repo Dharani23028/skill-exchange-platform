@@ -1,0 +1,28 @@
+{% extends 'exchange/base.html' %}
+{% block content %}
+<div class="page page-chat">
+    <div class="page-header">
+        <div>
+            <h1>Chat for request between {{ exchange.from_user.username }} and {{ exchange.to_user.username }}</h1>
+            <p>Use chat to coordinate the session, then start a video call when you're ready.</p>
+        </div>
+        <a class="button button-secondary" href="{% url 'video_call' exchange.id %}">Start Video Call</a>
+    </div>
+</div>
+<div class="chat-box">
+    {% for message in messages %}
+        <div class="chat-message {% if message.sender == user %}mine{% endif %}">
+            <strong>{{ message.sender.username }}</strong>
+            <p>{{ message.text }}</p>
+            <small>{{ message.created_at }}</small>
+        </div>
+    {% empty %}
+        <p>No messages yet.</p>
+    {% endfor %}
+</div>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Send message</button>
+</form>
+{% endblock %}

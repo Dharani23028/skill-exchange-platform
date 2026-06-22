@@ -1,0 +1,19 @@
+{% extends 'exchange/base.html' %}
+{% block content %}
+<div class="page page-profile-detail">
+    <section class="page-hero">
+        <span class="eyebrow">Edit profile</span>
+        <h1>Refresh your learning profile</h1>
+        <p>Update your skills so others can connect with you more easily.</p>
+    </section>
+    <div class="auth-form">
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-grid">
+                {{ form.as_p }}
+            </div>
+            <button type="submit">Save</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

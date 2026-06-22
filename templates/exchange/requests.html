@@ -1,0 +1,58 @@
+{% extends 'exchange/base.html' %}
+{% block content %}
+<div class="page">
+    <section class="page-hero">
+        <span class="eyebrow">Manage requests</span>
+        <h1>Exchange Requests</h1>
+        <p>Review incoming and outgoing invitations, then connect with users via chat, booking, or video.</p>
+    </section>
+    <div class="page-header">
+        <a class="button button-secondary" href="{% url 'credits' %}">View Credits</a>
+    </div>
+</div>
+<section class="requests-grid">
+    <div class="card">
+        <h2>Incoming</h2>
+        {% if incoming %}
+            <ul>
+                {% for item in incoming %}
+                    <li>
+                        <strong>{{ item.from_user.username }}</strong> - {{ item.status }}
+                        <p>{{ item.message|default:'No message.' }}</p>
+                        {% if item.status == 'PENDING' %}
+                            <a href="{% url 'accept_request' item.id %}">Accept</a>
+                            <a href="{% url 'reject_request' item.id %}">Reject</a>
+                        {% endif %}
+                        {% if item.status == 'ACCEPTED' %}
+                            <a href="{% url 'chat' item.id %}">Chat</a>
+                            <a href="{% url 'booking' item.id %}">Book session</a>
+                            <a href="{% url 'video_call' item.id %}">Video call</a>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No incoming requests.</p>
+        {% endif %}
+    </div>
+    <div class="card">
+        <h2>Outgoing</h2>
+        {% if outgoing %}
+            <ul>
+                {% for item in outgoing %}
+                    <li>
+                        <strong>{{ item.to_user.username }}</strong> - {{ item.status }}
+                        <p>{{ item.message|default:'No message.' }}</p>
+                        {% if item.status == 'ACCEPTED' %}
+                            <a href="{% url 'chat' item.id %}">Chat</a>
+                            <a href="{% url 'booking' item.id %}">Book session</a>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No outgoing requests.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

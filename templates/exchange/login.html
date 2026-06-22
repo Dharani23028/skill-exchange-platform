@@ -1,0 +1,18 @@
+{% extends 'exchange/base.html' %}
+{% block content %}
+<div class="page page-auth">
+    <section class="page-hero">
+        <span class="eyebrow">Welcome back</span>
+        <h1>Login to start teaching or learning</h1>
+        <p>Sign in and connect with a community of learners and mentors ready to grow together.</p>
+    </section>
+    <form method="post" class="auth-form">
+        {% csrf_token %}
+        <div class="form-grid">
+            {{ form.as_p }}
+        </div>
+        <button type="submit">Log In</button>
+    </form>
+    <p class="text-center">Don't have an account? <a href="{% url 'signup' %}">Sign up</a>.</p>
+</div>
+{% endblock %}

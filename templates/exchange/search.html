@@ -1,0 +1,30 @@
+{% extends 'exchange/base.html' %}
+{% block content %}
+<div class="page page-search">
+    <section class="page-hero">
+        <span class="eyebrow">Find your match</span>
+        <h1>Search skills and discover inspiring mentors</h1>
+        <p>Enter a skill to find people who are excited to teach or learn alongside you.</p>
+    </section>
+    <form method="get" class="search-form">
+        <input type="text" name="q" placeholder="Search by skill" value="{{ query }}" required>
+        <button type="submit">Search</button>
+    </form>
+    {% if query %}
+        <h2>Results for "{{ query }}"</h2>
+        {% if results %}
+            <ul class="user-list">
+                {% for profile in results %}
+                    <li>
+                        <a href="{% url 'user_detail' profile.user.id %}">{{ profile.user.username }}</a>
+                        <p>Offers: {{ profile.offered_skills|default:'None' }}</p>
+                        <p>Wants: {{ profile.wanted_skills|default:'None' }}</p>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No users found with that skill.</p>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

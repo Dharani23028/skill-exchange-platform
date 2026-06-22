@@ -1,0 +1,53 @@
+{% extends 'exchange/base.html' %}
+{% block content %}
+<div class="page">
+    {% if user.is_authenticated %}
+        <section class="page-hero hero-welcome">
+            <span class="eyebrow">Welcome back</span>
+            <h1>Hi {{ user.username }}, ready to exchange skills today?</h1>
+            <p>Use the search page to find users by skills, manage requests, and schedule memorable learning sessions.</p>
+        </section>
+        <section class="cards">
+            <div class="card">
+                <div class="card-title">Your profile</div>
+                <p>Keep your skills up to date and let others discover what you can teach.</p>
+                <p><a class="button button-secondary" href="{% url 'profile' %}">View profile</a></p>
+            </div>
+            <div class="card">
+                <div class="card-title">Latest requests</div>
+                {% if incoming %}
+                    <ul>
+                        {% for item in incoming %}
+                            <li>{{ item.from_user.username }}: {{ item.status }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>No new requests yet.</p>
+                {% endif %}
+            </div>
+            <div class="card">
+                <div class="card-title">Recent bookings</div>
+                {% if bookings %}
+                    <ul>
+                        {% for booking in bookings %}
+                            <li>{{ booking.exchange_request.from_user.username }} ↔ {{ booking.exchange_request.to_user.username }} at {{ booking.session_time }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>No bookings yet.</p>
+                {% endif %}
+            </div>
+        </section>
+    {% else %}
+        <section class="page-hero hero-guest">
+            <span class="eyebrow">Start learning</span>
+            <h1>Skill Exchange for curious learners and friendly teachers</h1>
+            <p>Join a welcoming network of users who trade experience, mentorship, and new skills.</p>
+            <div class="buttons">
+                <a class="button" href="{% url 'signup' %}">Sign Up</a>
+                <a class="button button-secondary" href="{% url 'login' %}">Log In</a>
+            </div>
+        </section>
+    {% endif %}
+</div>
+{% endblock %}

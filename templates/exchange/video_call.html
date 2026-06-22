@@ -1,0 +1,156 @@
+{% extends 'exchange/base.html' %}
+{% block content %}
+<div class="page page-video-call">
+    <div class="page-header">
+        <div>
+            <h1>Video call with {% if request.user == exchange.to_user %}{{ exchange.from_user.username }}{% else %}{{ exchange.to_user.username }}{% endif %}</h1>
+            <p>Use the video call to discuss your session directly with the other user.</p>
+        </div>
+    </div>
+    <section class="video-call-grid">
+        <div class="video-panel video-local">
+            <strong>Your camera</strong>
+            <video id="localVideo" autoplay muted playsinline></video>
+        </div>
+        <div class="video-panel video-remote">
+            <strong>Partner camera</strong>
+            <video id="remoteVideo" autoplay playsinline></video>
+        </div>
+    </section>
+    <div class="video-controls">
+        <button id="startCallButton" class="button">Start Call</button>
+        <span id="callStatus" class="call-status">Ready to connect.</span>
+    </div>
+</div>
+<script>
+const requestId = {{ exchange.id }};
+const signalEndpoint = '{% url "video_signal" exchange.id %}';
+const userId = {{ request.user.id }};
+let pc = null;
+let localStream = null;
+let lastSignalId = 0;
+let polling = true;
+let callStarted = false;
+
+function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+}
+
+async function initMedia() {
+    try {
+        localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        document.getElementById('localVideo').srcObject = localStream;
+        setStatus('Camera and microphone ready.');
+    } catch (error) {
+        setStatus('Unable to access camera or microphone: ' + error.message);
+    }
+}
+
+function setStatus(text) {
+    document.getElementById('callStatus').textContent = text;
+}
+
+function createPeerConnection() {
+    pc = new RTCPeerConnection({
+        iceServers: [{ urls: 'stun:stun.l.google.com:19302' }]
+    });
+
+    const remoteVideo = document.getElementById('remoteVideo');
+    const remoteStream = new MediaStream();
+    remoteVideo.srcObject = remoteStream;
+
+    pc.ontrack = (event) => {
+        event.streams[0].getTracks().forEach(track => remoteStream.addTrack(track));
+        setStatus('Remote stream received.');
+    };
+
+    pc.onicecandidate = async (event) => {
+        if (event.candidate) {
+            await sendSignal('ice', event.candidate.toJSON());
+        }
+    };
+
+    if (localStream) {
+        localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+    }
+}
+
+async function sendSignal(type, payload) {
+    try {
+        await fetch(signalEndpoint, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken'),
+            },
+            body: JSON.stringify({ signal_type: type, payload }),
+        });
+    } catch (error) {
+        console.error('Signal send failed', error);
+    }
+}
+
+async function pollSignals() {
+    if (!polling) return;
+    try {
+        const res = await fetch(`${signalEndpoint}?since_id=${lastSignalId}`);
+        const data = await res.json();
+        if (data.signals) {
+            for (const signal of data.signals) {
+                if (signal.id <= lastSignalId) continue;
+                lastSignalId = signal.id;
+                if (signal.sender_id === userId) continue;
+                await handleSignal(signal);
+            }
+        }
+    } catch (error) {
+        console.error('Polling failed', error);
+    }
+    setTimeout(pollSignals, 1500);
+}
+
+async function handleSignal(signal) {
+    if (!pc) {
+        createPeerConnection();
+    }
+    if (signal.signal_type === 'offer') {
+        setStatus('Offer received. Generating answer...');
+        await pc.setRemoteDescription(new RTCSessionDescription(signal.payload));
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        await sendSignal('answer', answer);
+    } else if (signal.signal_type === 'answer') {
+        setStatus('Answer received. Connecting...');
+        await pc.setRemoteDescription(new RTCSessionDescription(signal.payload));
+    } else if (signal.signal_type === 'ice') {
+        try {
+            await pc.addIceCandidate(new RTCIceCandidate(signal.payload));
+        } catch (error) {
+            console.warn('Failed to add ICE candidate:', error);
+        }
+    }
+}
+
+async function startCall() {
+    if (callStarted) return;
+    callStarted = true;
+    setStatus('Starting call...');
+    if (!localStream) {
+        await initMedia();
+    }
+    if (!pc) {
+        createPeerConnection();
+    }
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    await sendSignal('offer', offer);
+    setStatus('Offer sent. Waiting for answer...');
+}
+
+document.getElementById('startCallButton').addEventListener('click', startCall);
+initMedia();
+pollSignals();
+</script>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends 'exchange/base.html' %}
+{% block content %}
+<div class="page page-feedback">
+    <section class="page-hero">
+        <span class="eyebrow">Complete your session</span>
+        <h1>Submit feedback and finalize your learning session</h1>
+        <p>Share your experience and earn stronger credits for teaching or learning.</p>
+    </section>
+    <div class="feedback-form">
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit">Submit feedback</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
